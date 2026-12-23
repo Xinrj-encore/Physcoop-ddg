@@ -119,16 +119,3 @@ python scripts/physcoop/evaluate_bindinggym.py \
   --predictions results/bindinggym_physcoop/bindinggym_predictions.csv \
   --output-dir results/bindinggym_physcoop/metrics
 ```
-
-## Recruitment analysis
-
-For [recruitment analysis](../scripts/analyze_recruitment.py), `--run-dir` points to **one fold directory** containing `train_config.json` and `checkpoint/`. The example uses the single fold-0 run from the layout above. If several runs match, use the exact directory name.
-
-```bash
-python scripts/physcoop/analyze_recruitment.py \
-  --run-dir results/*_physcoop_fold0 \
-  --fold 0 \
-  --output-dir results/recruitment/fold0
-```
-
-The script defaults to 128 validation items. It writes layer and region summaries, transitions between layers, hyperedge statistics and a representative case. These files describe model behavior. The paper's final plots are separate from the analysis outputs.
