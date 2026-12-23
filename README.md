@@ -2,7 +2,6 @@
 
 **PhysCoop-DDG: Physics-Prior-Guided Adaptive Higher-Order Information Routing for Protein Binding Free-Energy Prediction**
 
-Rongjiong Xin, Yunkun Cheng, Jingsong Cui, and Rong Peng · Wuhan University
 
 [Installation](docs/usage.md#installation) · [SKEMPI v2](docs/usage.md#skempi-v2) · [BindingGYM](docs/usage.md#bindinggym) · [Benchmark tables](docs/benchmarks.md) · [Citation](#citation)
 
