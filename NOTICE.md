@@ -1,10 +1,13 @@
-# Third-party code
+# Third-party notices
 
-This repository contains the PhysCoop implementation and an installation
-script, not a copy of the base project. The script fetches a pinned commit of
-the public H3-DDG repository so that the original code remains subject to its
-own repository terms. The ProteinMPNN backbone and quadruplet operator are
-provided by that external checkout.
+The [installer](tools/install_into_base.sh) downloads third-party code into a
+separate checkout. The source URL and revision are recorded in the installer.
+The external components remain subject to their original terms.
+
+The ProteinMPNN backbone is based on the work of
+[Dauparas et al.](https://github.com/dauparas/ProteinMPNN).
+The external scaffold and local quadruplet operator are from
+[Xu et al.](https://openreview.net/forum?id=CrxR6CYeQn).
 
 The authors have not yet declared a license for this repository. Do not assume
 that the absence of a license grants permission to redistribute or reuse it.

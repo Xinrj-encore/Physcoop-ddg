@@ -26,8 +26,8 @@ The positive class for AUROC is experimental ΔΔG > 0. For the per-structure co
 
 ### Comparing an individual run with the manuscript
 
-- [Each configuration](../configs/) covers a single fold and specifies training seed `42`. The [pinned splitter](https://github.com/sodaball/H3-DDG/blob/6c7a9093909215a571f359e2c915031418b631aa/skempi.py) groups records by complex and uses the fixed split seed `3745754758`. The configuration mirrors this value. The upstream splitter sets it internally.
-- [Training](../train.py) selects the checkpoint by overall validation Pearson across all mutation counts. The [upstream metric implementation](https://github.com/sodaball/H3-DDG/blob/6c7a9093909215a571f359e2c915031418b631aa/utils.py) fits a linear regression of observed values on predicted values before computing SKEMPI RMSE and MAE. Keep this convention in mind when comparing errors computed directly from a prediction CSV.
+- [Each configuration](../configs/) covers a single fold and specifies training seed `42`. The splitter groups records by complex and uses the fixed split seed `3745754758`. The configuration records that value for reference. The splitter sets it internally.
+- [Training](../train.py) selects the checkpoint by overall validation Pearson across all mutation counts. The evaluation function in `utils.py` fits a linear regression of observed values on predicted values before computing SKEMPI RMSE and MAE. Keep this convention in mind when comparing errors computed directly from a prediction CSV.
 - **Table 3 uses a different aggregation.** Its ablation study first averages the three fold metrics within each seed. The full model has all-mutation Pearson 0.7507 ± 0.0055 under that convention. Table 2 reports 0.7522 ± 0.0050 for the main comparison.
 - The release omits the complete five-seed run archive and the individual ablation and factorial experiment outputs. A single `fold_metrics.csv` captures only the selected fold for the supplied configurations.
 
@@ -49,7 +49,7 @@ The prediction score is the negative of the ensemble mean ΔΔG. The evaluator c
 | --- | --- |
 | `physcoop_table2_metrics.csv` | The three mutation-depth groups for the supplied predictions |
 | `physcoop_per_dms_table2_metrics.csv` | Individual assay metrics behind those group means |
-| `bindinggym_table2_comparison.csv` | The run alongside historical H3-DDG reference rows from a different protocol |
+| `bindinggym_table2_comparison.csv` | The run alongside selected baselines evaluated under a different protocol |
 | `summary_metrics.json` | A separate correlation summary with a default minimum of three samples per assay |
 
-The name [`evaluate_bindinggym_table2.py`](../scripts/evaluate_bindinggym_table2.py) refers to the metric convention in **H3-DDG Table 2**. The historical rows in that script come from the earlier study. Use the PhysCoop-only output for comparisons with **PhysCoop-DDG Table 4**. The [correlation summary](../scripts/evaluate_bindinggym.py) also provides a bootstrap interval for macro Spearman.
+Use `physcoop_table2_metrics.csv` from the [mutation-depth evaluator](../scripts/evaluate_bindinggym_table2.py) for comparisons with **PhysCoop-DDG Table 4**. The `table2` suffix is retained for compatibility. The [correlation summary](../scripts/evaluate_bindinggym.py) also provides a bootstrap interval for macro Spearman.

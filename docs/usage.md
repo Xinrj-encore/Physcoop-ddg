@@ -6,7 +6,7 @@
 
 ## Installation
 
-The source repository holds the PhysCoop implementation. A separate working directory combines those files with the [pinned H3-DDG scaffold](https://github.com/sodaball/H3-DDG/tree/6c7a9093909215a571f359e2c915031418b631aa). The scaffold supplies modules such as `protein_mpnn_utils.py`, `trainer.py` and `utils.py`.
+Edit the source files in this repository. Run the tests and experiments in the working directory created by the [installer](../tools/install_into_base.sh). It contains the PhysCoop code and the required external modules.
 
 Start in a Bash shell with Git and Python 3.10 or newer. The [requirements](../requirements.txt) include PyTorch 2.1 or newer.
 
@@ -104,7 +104,7 @@ python scripts/physcoop/run_bindinggym_inference.py \
   --output-dir results/bindinggym_physcoop
 ```
 
-For the mutation-depth groups in **PhysCoop-DDG Table 4**, use the following evaluator. The historical `table2` suffix refers to H3-DDG. The [output guide](benchmarks.md#bindinggym) identifies the metrics for your run.
+For the mutation-depth groups in **PhysCoop-DDG Table 4**, use the following evaluator. The [output guide](benchmarks.md#bindinggym) identifies the metrics for your run.
 
 ```bash
 python scripts/physcoop/evaluate_bindinggym_table2.py \

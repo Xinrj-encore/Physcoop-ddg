@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Reproduce the per-DMS metric convention used by H3-DDG Table 2.
+"""Evaluate BindingGYM predictions by mutation depth (PhysCoop-DDG Table 4).
 
-The reference table reports unweighted means of per-DMS metrics for all
+Report unweighted means of per-assay metrics for all
 mutations, <3 mutations, and >=3 mutations. AUROC treats the top 10% of
 experimental DMS scores within each assay as positives.
 """
@@ -16,6 +16,7 @@ from scipy.stats import pearsonr, spearmanr
 from sklearn.metrics import roc_auc_score
 
 
+# Selected baselines from Xu et al., Table 2. See reference_source below.
 REFERENCE_TABLE2 = (
     ("ProteinMPNN", "ALL", 0.0998, 0.2050, 0.5341, 3.4974),
     ("ProteinMPNN", "<3", 0.1137, 0.2439, 0.5404, 3.2328),
@@ -29,9 +30,6 @@ REFERENCE_TABLE2 = (
     ("BA-DDG", "ALL", 0.2277, 0.2142, 0.5310, 1.1182),
     ("BA-DDG", "<3", 0.2553, 0.2471, 0.5395, 0.9716),
     ("BA-DDG", ">=3", 0.2037, 0.2259, 0.6307, 2.5191),
-    ("H3-DDG", "ALL", 0.3057, 0.2725, 0.5703, 1.1294),
-    ("H3-DDG", "<3", 0.3322, 0.3031, 0.5745, 1.0758),
-    ("H3-DDG", ">=3", 0.2472, 0.2755, 0.6734, 2.4976),
 )
 
 
@@ -154,13 +152,13 @@ def main():
     )
     reference_frame.insert(2, "n_samples", np.nan)
     reference_frame.insert(3, "n_dms", np.nan)
-    reference_frame["protocol"] = "H3-DDG Table 2 reference"
+    reference_frame["protocol"] = "Xu et al., Table 2 reference"
     summary_frame["protocol"] = "Frozen SKEMPI selected-checkpoint external evaluation"
     combined = pd.concat([reference_frame, summary_frame], ignore_index=True)
 
     per_dms_frame.to_csv(output_dir / "physcoop_per_dms_table2_metrics.csv", index=False)
     summary_frame.to_csv(output_dir / "physcoop_table2_metrics.csv", index=False)
-    reference_frame.to_csv(output_dir / "reference_h3ddg_table2_extracted.csv", index=False)
+    reference_frame.to_csv(output_dir / "reference_table2_extracted.csv", index=False)
     combined.to_csv(output_dir / "bindinggym_table2_comparison.csv", index=False)
 
     metadata = {
@@ -176,9 +174,9 @@ def main():
         },
         "per_dms_aggregation": "unweighted arithmetic mean",
         "auroc": "positive class is binding_score > within-DMS 90th percentile",
-        "reference_source": "Xu et al., H3-DDG, Table 2 (https://openreview.net/forum?id=CrxR6CYeQn)",
+        "reference_source": "Xu et al., Table 2 (https://openreview.net/forum?id=CrxR6CYeQn)",
         "reference_protocol_note": (
-            "Reference Table 2 uses its published BindingGYM inter-assay protocol. "
+            "The selected reference rows use a separate BindingGYM protocol. "
             "The PhysCoop row is a frozen SKEMPI model external evaluation and is "
             "reported alongside, not as a directly matched protocol comparison."
         ),
@@ -187,7 +185,7 @@ def main():
         json.dump(metadata, handle, indent=2, ensure_ascii=False)
 
     print(summary_frame.to_string(index=False))
-    print(f"\nSaved Table 2-style metrics to {output_dir}")
+    print(f"\nSaved BindingGYM metrics by mutation depth to {output_dir}")
 
 
 if __name__ == "__main__":

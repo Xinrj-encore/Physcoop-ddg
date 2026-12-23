@@ -61,6 +61,6 @@ Rongjiong Xin, Yunkun Cheng, Jingsong Cui, and Rong Peng. *PhysCoop-DDG: Physics
 
 See [CITATION.cff](CITATION.cff) for machine-readable citation metadata.
 
-## Dependencies and license
+## License
 
-The [installer](tools/install_into_base.sh) uses a separate [H3-DDG checkout](https://github.com/sodaball/H3-DDG/tree/6c7a9093909215a571f359e2c915031418b631aa) for the ProteinMPNN scaffold and local quadruplet operator. This repository has no declared license. See [NOTICE.md](NOTICE.md) for third-party terms.
+This repository has no declared license. See [NOTICE.md](NOTICE.md) for third-party attribution and terms.
