@@ -207,6 +207,16 @@ def scatter_mass(indices, weights, valid, length):
     return mass
 
 
+def find_checkpoint(run_dir: Path, fold: int) -> Path:
+    directory = run_dir / "checkpoint"
+    names = ("ddg_model.ckpt", f"fold{fold}_best.pt", f"fold{fold}_best_model.pt")
+    for name in names:
+        path = directory / name
+        if path.is_file():
+            return path
+    raise FileNotFoundError(f"Expected one of {', '.join(names)} in {directory}")
+
+
 def analyze_fold(
     run_dir: Path,
     fold: int,
@@ -227,16 +237,7 @@ def analyze_fold(
         num_cvfolds=config.num_cvfolds,
         model_factory=DDGPredictor,
     ).to("cpu")
-    checkpoint_path = run_dir / "checkpoint" / "ddg_model.ckpt"
-    if not checkpoint_path.exists():
-        checkpoint_path = run_dir / "checkpoint" / f"fold{fold}_best_model.pt"
-    if not checkpoint_path.exists():
-        raise FileNotFoundError(
-            "No supported checkpoint found. Expected either "
-            f"{run_dir / 'checkpoint' / 'ddg_model.ckpt'} or "
-            f"{run_dir / 'checkpoint' / f'fold{fold}_best_model.pt'}."
-        )
-    load_state(cv_mgr, str(checkpoint_path), fold=fold)
+    load_state(cv_mgr, str(find_checkpoint(run_dir, fold)), fold=fold)
     model, _, _ = cv_mgr.get(fold)
     model.to(device)
     model.eval()

@@ -1,163 +1,66 @@
 # PhysCoop-DDG
 
-Reference implementation of PhysCoop, a knowledge-guided adaptive higher-order
-information routing layer for protein--protein binding free-energy prediction.
-The model builds physical interface anchors from cross-chain contacts,
-per-residue burial, and mutation context, recruits residues dynamically at each
-encoder layer, and exchanges information between the resulting hyperedges with
-physics-biased cooperative attention.
+**PhysCoop-DDG: Physics-Prior-Guided Adaptive Higher-Order Information Routing for Protein Binding Free-Energy Prediction**
 
-This repository contains the authors' PhysCoop code and integration files. It
-does not redistribute the upstream H3-DDG source tree. A pinned public checkout
-is used only as the runnable ProteinMPNN scaffold and for the pre-existing local
-quadruplet operator. All H3, PAH, PhysHG, SCHEF, MHCA, and legacy PhysQuad
-branches are excluded.
+Rongjiong Xin, Yunkun Cheng, Jingsong Cui, and Rong Peng · Wuhan University
 
-## Method
+[Installation](docs/usage.md#installation) · [SKEMPI v2](docs/usage.md#skempi-v2) · [BindingGYM](docs/usage.md#bindinggym) · [Benchmark tables](docs/benchmarks.md) · [Citation](#citation)
 
-For every complex and mutation record, PhysCoop performs the following steps.
+PhysCoop-DDG predicts the change in protein–protein binding free energy (ΔΔG) caused by one or more amino acid substitutions. It takes a wild-type complex structure and the substitutions as input.
 
-1. Build overlapping interface patches from cross-chain contacts and
-   `DeltaSASA`. Each patch has an eight-dimensional physical attribute vector.
-2. Recompute a patch anchor from the current residue states at every encoder
-   layer.
-3. Score all valid residues against each anchor and select a dynamic Top-K
-   member set. Adaptive capacity optionally varies the member budget per anchor.
-4. Aggregate selected residues and fuse the result into the physical anchor
-   with a learned gate.
-5. Apply multi-head cooperative attention between hyperedges. Pair biases use
-   membership overlap, spatial proximity, physical-attribute similarity, and
-   mutation activity.
-6. Write hyperedge messages back to residues and fuse them into the residue
-   representation.
-7. Decode wild-type and mutant sequence likelihoods, then apply the
-   complex--single-chain thermodynamic cycle to obtain `DeltaDeltaG`.
+[![Figure 1. The PhysCoop-DDG encoder combines interface-level routing with local quadruplet attention. A ProteinMPNN decoder supplies the sequence scores for the thermodynamic readout.](docs/assets/physcoop-ddg.png)](docs/assets/physcoop-ddg.png)
 
-The optional legacy PhysQuad branch is not part of this release.
+*Figure 1 from the manuscript. Panel (a) shows the full model, (b) traces one encoder layer, and (c) shows how interface regions exchange information.*
 
-## Installation
+## How it works
 
-The code targets Python 3.10+ and PyTorch 2.1+.
+Cross-chain contacts and changes in solvent-accessible surface area (ΔSASA) define overlapping **interface patches**. These patches stay fixed while the residues contributing to each patch can change at every encoder layer. The model uses the current residue states and mutation context to select members, then lets patches exchange information through **cooperative attention**.
+
+A local quadruplet attention step refines the neighborhoods of mutated residues. The decoder scores wild-type and mutant sequences for the complex and the affected chains. A four-state thermodynamic cycle combines those scores into a ΔΔG prediction.
+
+## Reported results
+
+The manuscript reports the following results across all mutations. The [detailed results](docs/benchmarks.md) include uncertainty estimates, mutation subsets and metric definitions.
+
+| Benchmark | Evaluation | Pearson ↑ | Spearman ↑ | RMSE ↓ | AUROC ↑ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [SKEMPI v2](docs/benchmarks.md#skempi-v2) | Three folds by complex, five seeds | **0.7522** | 0.6649 | 1.3554 | 0.7913 |
+| [BindingGYM](docs/benchmarks.md#bindinggym) | Frozen ensemble, 25 mapped assays | **0.3685** | 0.3746 | 1.9315 | 0.6786 |
+
+SKEMPI v2 measures binding ΔΔG. BindingGYM measures agreement with assay scores. The two rows use different targets, error scales and AUROC labels.
+
+## Getting started
+
+The [setup guide](docs/usage.md) covers the pinned base checkout, data layout, training, external evaluation and recruitment analysis. To check the installation without datasets or weights, start in the repository root with Python 3.10+ and Git.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-./tools/install_into_base.sh /path/to/PhysCoop-base
-```
-
-The installation script clones or verifies the pinned public base commit,
-copies the PhysCoop files into that checkout, and leaves the original project
-outside this repository. Run commands from the installed base directory.
-
-Run the focused tests after installation:
-
-```bash
+python -m pip install -r requirements.txt
+./tools/install_into_base.sh
+cd external/PhysCoop-base
 python -m unittest discover -s tests/physcoop -v
 ```
 
-## Data
+The three [configuration files](configs/) each select one fold with training seed `42`. The release includes the implementation and tests. The five-seed run archive, pretrained weights, trained checkpoints, datasets and normalized BindingGYM manifest are separate from this repository.
 
-Expected files under the installed base directory:
+## From the paper to the code
 
-```text
-SKEMPI_v2/
-  skempi_v2.csv
-  PDBs/
-weights/
-  v_48_020.pt
-```
+| Manuscript | Implementation |
+| --- | --- |
+| Sections 3.3–3.4 · Geometry and physical anchors | [Residue features and encoder](physcoop/model.py) · [ΔSASA and patch construction](physcoop/hypergraph.py) |
+| Section 3.5 · Adaptive recruitment and cooperation | [Membership selection, attention and feedback](physcoop/layers.py) |
+| Sections 3.6–3.8 · Local refinement, decoding and readout | [Encoder and decoder](physcoop/model.py) · [Thermodynamic cycle](ddg_predictor.py) |
+| Sections 4.1–4.2 · Complex-level validation | [SKEMPI adapter](physcoop/data.py) · [Training and validation](train.py) |
+| Section 4.4 · Layer-wise analysis | [Recruitment summaries](scripts/analyze_recruitment.py) |
+| Section 4.6 · Frozen external evaluation | [BindingGYM adapter](physcoop/bindinggym_data.py) · [Ensemble](scripts/run_bindinggym_inference.py) · [Metrics by mutation depth](scripts/evaluate_bindinggym_table2.py) |
 
-`SKEMPI_v2_cache_phys/` is generated on first use. The PDB identifier embedded
-in each SKEMPI row determines which structure is parsed. Splits are grouped by
-complex before entries are assigned to folds.
+## Citation
 
-`get_skempi_v2.sh` downloads the public SKEMPI v2 mutation table and PDB archive.
-It requires `wget` and `tar`; run it from the directory in which `SKEMPI_v2/`
-should be created:
+Rongjiong Xin, Yunkun Cheng, Jingsong Cui, and Rong Peng. *PhysCoop-DDG: Physics-Prior-Guided Adaptive Higher-Order Information Routing for Protein Binding Free-Energy Prediction*. Manuscript.
 
-```bash
-bash /path/to/PhysCoop-DDG/get_skempi_v2.sh
-```
+See [CITATION.cff](CITATION.cff) for machine-readable citation metadata.
 
-The extracted dataset contains `skempi_v2.csv` and `PDBs/`. SKEMPI v2 is
-third-party benchmark data and is not redistributed in this repository.
+## Dependencies and license
 
-BindingGYM external evaluation additionally expects a structure-resolved
-manifest and structure directory:
-
-```text
-data/BindingGYM/normalized/bindinggym_manifest.csv
-data/BindingGYM/input/structures/
-```
-
-BindingGYM is used only for fixed-model external inference. It is not used for
-training, early stopping, hyperparameter tuning, or checkpoint selection.
-
-## Training
-
-Each configuration trains one fold while retaining the same three-fold split.
-
-```bash
-python train.py \
-  --config-path config/physcoop/physcoop_fold0.json \
-  --tag physcoop_topk16
-```
-
-Repeat with `physcoop_fold1.json` and `physcoop_fold2.json`. The main setting is
-Top-K 16, four attention heads, dropout 0.05, and `DeltaSASA`-augmented physical
-attributes. Outputs are written to `results/<timestamp>_<tag>/`.
-
-The final full cross-validation state is stored at
-`checkpoint/ddg_model.ckpt`; each fold also has a best-state file and prediction
-table. Checkpoints are not bundled because of their size.
-
-## External Evaluation
-
-Run a fixed three-fold ensemble on BindingGYM:
-
-```bash
-python scripts/physcoop/run_bindinggym_inference.py \
-  --run-dir results/<physcoop-run> \
-  --input-dir data/BindingGYM/input \
-  --manifest data/BindingGYM/normalized/bindinggym_manifest.csv \
-  --output-dir results/bindinggym_physcoop \
-  --device cuda
-```
-
-Compute assay-level metrics:
-
-```bash
-python scripts/physcoop/evaluate_bindinggym.py \
-  --predictions results/bindinggym_physcoop/bindinggym_predictions.csv \
-  --output-dir results/bindinggym_physcoop/metrics
-```
-
-Recruitment traces used for mechanism analysis are generated with:
-
-```bash
-python scripts/physcoop/analyze_recruitment.py \
-  --run-dir results/<physcoop-run> \
-  --fold 0 \
-  --device cuda
-```
-
-## Repository Layout
-
-```text
-physcoop/hypergraph.py      physical patch construction and DeltaSASA
-physcoop/layers.py          adaptive membership and cooperative attention
-physcoop/model.py           integration with the ProteinMPNN scaffold
-physcoop/data.py            SKEMPI adapter and thermodynamic-cycle collation
-physcoop/bindinggym_data.py BindingGYM adapter for fixed-model inference
-ddg_predictor.py            DeltaDeltaG predictor and thermodynamic cycle
-train.py                    reproducible fold training entry point
-configs/                    primary Top-K 16 fold configurations
-scripts/                    external evaluation and recruitment analysis
-tests/                      focused unit tests
-```
-
-## License
-
-No license has been declared for this repository yet. The upstream checkout
-remains governed by its own repository terms.
+The [installer](tools/install_into_base.sh) uses a separate [H3-DDG checkout](https://github.com/sodaball/H3-DDG/tree/6c7a9093909215a571f359e2c915031418b631aa) for the ProteinMPNN scaffold and local quadruplet operator. This repository has no declared license. See [NOTICE.md](NOTICE.md) for third-party terms.

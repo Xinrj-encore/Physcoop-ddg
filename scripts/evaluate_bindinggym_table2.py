@@ -176,7 +176,7 @@ def main():
         },
         "per_dms_aggregation": "unweighted arithmetic mean",
         "auroc": "positive class is binding_score > within-DMS 90th percentile",
-        "reference_source": "/Users/encore/Downloads/3112_Accurately_Predicting_Pro.pdf, Table 2",
+        "reference_source": "Xu et al., H3-DDG, Table 2 (https://openreview.net/forum?id=CrxR6CYeQn)",
         "reference_protocol_note": (
             "Reference Table 2 uses its published BindingGYM inter-assay protocol. "
             "The PhysCoop row is a frozen SKEMPI model external evaluation and is "

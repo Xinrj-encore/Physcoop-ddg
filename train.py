@@ -49,7 +49,7 @@ def collect_predictions(model, loader, device):
                 rows.append(
                     {
                         "complex": complex_id,
-                        "num_muts": num_muts,
+                        "num_muts": int(num_muts),
                         "ddG": true_value.item(),
                         "ddG_pred": prediction.item(),
                         "method": "PhysCoop-DDG",
@@ -58,9 +58,9 @@ def collect_predictions(model, loader, device):
     return pd.DataFrame(rows)
 
 
-def metric_value(metrics, subset, column):
-    row = metrics[metrics["mode"] == subset].iloc[0]
-    return float(row[column])
+def validation_pearson(metrics):
+    """Select the overall correlation for the all-mutations validation subset."""
+    return float(metrics.loc[metrics["mode"] == "all", "overall_pearson"].item())
 
 
 def validate_fold(model, loader, device, results_dir, fold, iteration=None):
@@ -112,7 +112,7 @@ def train_fold(model, optimizer, train_loader, val_loader, device, config, save_
                 fold,
                 iteration=iteration,
             )
-            pearson = metric_value(metrics, "all", "pearson")
+            pearson = validation_pearson(metrics)
             print(f"fold={fold} iter={iteration} all_pearson={pearson:.6f}", flush=True)
             if pearson > best_pearson:
                 best_pearson = pearson
