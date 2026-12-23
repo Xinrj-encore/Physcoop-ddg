@@ -2,7 +2,7 @@
 
 # Setup and evaluation
 
-[Installation](#installation) · [SKEMPI v2](#skempi-v2) · [BindingGYM](#bindinggym) · [Recruitment analysis](#recruitment-analysis) · [Reported results](benchmarks.md)
+[Installation](#installation) · [SKEMPI v2](#skempi-v2) · [BindingGYM](#bindinggym) · [Recruitment analysis](#recruitment-analysis)
 
 ## Installation
 
@@ -80,7 +80,7 @@ results/
 └── <timestamp>_physcoop_fold2/
 ```
 
-The full checkpoint stores the cross-validation state. Each supplied configuration trains only the matching slot. The best-state file is written when validation Pearson improves. [Benchmark notes](benchmarks.md#skempi-v2) explain the difference between these fold metrics and the manuscript tables.
+The full checkpoint stores the cross-validation state. Each supplied configuration trains only the matching fold. The best-state file is written when validation Pearson improves.
 
 ## BindingGYM
 
@@ -104,7 +104,7 @@ python scripts/physcoop/run_bindinggym_inference.py \
   --output-dir results/bindinggym_physcoop
 ```
 
-For the mutation-depth groups in **PhysCoop-DDG Table 4**, use the following evaluator. The [output guide](benchmarks.md#bindinggym) identifies the metrics for your run.
+To compute metrics by mutation count, run the following command.
 
 ```bash
 python scripts/physcoop/evaluate_bindinggym_table2.py \
