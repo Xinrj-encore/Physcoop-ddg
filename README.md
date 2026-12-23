@@ -48,4 +48,4 @@ python train.py --config-path config/physcoop/physcoop_fold2.json
 
 Each run saves checkpoints, predictions and `fold_metrics.csv` under `results/<timestamp>_physcoop_foldN/`.
 
-See the [usage guide](docs/usage.md) for installation checks, BindingGYM evaluation and recruitment analysis.
+See the [usage guide](docs/usage.md) for installation checks, BindingGYM evaluation.
